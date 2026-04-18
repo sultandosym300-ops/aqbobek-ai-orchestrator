@@ -1,0 +1,45 @@
+CONTEXT: We are in the final stage of AIS Hack 3.0. You must implement the "Smart Scheduling Engine" (NP-Hard Solver) for the "Aqbobek" case study. STRICT COMPLIANCE WITH EVERY SINGLE SUB-POINT OF MODULE 3 IS MANDATORY. NO PLACEHOLDERS.
+
+1. ARCHITECTURE & CONSTRAINTS (THE THREE MATRICES):
+
+Class, Group & Level Matrix: Define weekly hours per subject. Crucial: Support "Virtual Groups" where classes (e.g., 3A, 3B, 3C) dissolve into 4 level-based groups (Beginner, Pre-Int, Int, Upper).
+
+Teacher Matrix (LIVE UI EDITING): The Director MUST be able to change any teacher's load on the website. The engine must accept these real-time updates, check against Max_Daily_Load, and trigger a re-calculation. Include specialization tags and "Unavailable" slots.
+
+Room Matrix: Map all rooms by capacity and specific type (Science Lab, Gym, IT, Lingaphone). Constraint: Subject.Type must match Room.Type.
+
+2. GENERATION & "LENTA" SHUFFLING (THE CORE ALGORITHM):
+
+Logic: Implement a solve_from_zero() function (Backtracking/Constraint Satisfaction).
+
+Lenta Execution: 1. Identify grade-level parallels (e.g., all 7th grades).
+2. Parallel Lock: Simultaneously book 4 teachers and 4 rooms for a single time slot.
+3. Level-Based Mixing: Ensure all 75+ students are assigned to their respective "Level Groups" (Virtual Entities), blocking any other activity for these students during this block.
+
+Staff Integration: Automatically generate schedules for Handymen, Cleaners, and Admin.
+
+3. TOTAL STAFF ORCHESTRATION (ERP MODE):
+
+Incident-to-Task Link: Connect the Telegram NLP parser to the Handyman's schedule. When a "broken desk" is reported, the engine must find the next "Empty" or "Routine" slot in the worker's calendar and auto-inject the repair task.
+
+Administrative Rerouting: If a teacher is absent and no "window" is found for other teachers:
+
+Scan the Vice-Principal’s (Zavuch) schedule.
+
+Identify and CANCEL non-critical tasks (e.g., "Paperwork", "Report writing").
+
+Assign the Vice-Principal as emergency supervision.
+
+4. DYNAMIC SMART SUBSTITUTION:
+
+Scenario: Teacher "Askar" is sick.
+
+Action: 1. Find a sub with matching skills and a free "window". 2. Verify load limits. 3. If no sub, trigger Admin Rerouting. 4. Update the Web-Dashboard and send an automated push to the substitute's Telegram.
+
+5. VISUALS & HARD-VALIDATION:
+
+Heatmap Data: Generate a JSON grid for the UI where Red = Conflict/Burnout, Green = Optimal.
+
+Drag-and-Drop Guard: Implement validate_move(lesson_id, new_slot). If the Director manually moves a lesson to an occupied room or teacher, the UI must Flash Red and block the save action.
+
+OUTPUT REQUIREMENT: Write the full logic for ERPScheduler, LentaLevelManager, and AutomatedTaskRouter. Use real data from Жүктеме.csv and кабинеты.csv. Ensure the "10-second generation" rule is met.

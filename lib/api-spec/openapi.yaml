@@ -1,0 +1,802 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: bot
+    description: Telegram bot dashboard operations
+  - name: tasks
+    description: Task management and director tools
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /bot/messages:
+    get:
+      operationId: getBotMessages
+      tags: [bot]
+      summary: Get all bot messages
+      description: Returns all messages received by the Telegram bot
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: messageType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotMessagesResponse"
+
+  /bot/stats:
+    get:
+      operationId: getBotStats
+      tags: [bot]
+      summary: Get bot statistics
+      description: Returns statistics about the bot usage
+      responses:
+        "200":
+          description: Bot statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStats"
+
+  /bot/daily-stats:
+    get:
+      operationId: getBotDailyStats
+      tags: [bot]
+      summary: Get daily message stats for last 7 days
+      responses:
+        "200":
+          description: Daily stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyStatsResponse"
+
+  /bot/attendance:
+    get:
+      operationId: getBotAttendance
+      tags: [bot]
+      summary: Get attendance records for a date
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            description: Date in YYYY-MM-DD format (defaults to today)
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceResponse"
+
+  /bot/teachers:
+    get:
+      operationId: getBotTeachers
+      tags: [bot]
+      summary: Get registered teachers
+      description: Returns all teachers who have registered with the bot
+      responses:
+        "200":
+          description: List of registered teachers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisteredTeachersResponse"
+
+  /tasks:
+    get:
+      operationId: getTasks
+      tags: [tasks]
+      summary: Get all tasks
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TasksResponse"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+      responses:
+        "200":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update task status or priority
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required:
+                  - ok
+
+  /tasks/from-voice:
+    post:
+      operationId: createTasksFromVoice
+      tags: [tasks]
+      summary: Parse director voice/text into tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+              required:
+                - text
+      responses:
+        "200":
+          description: Parsed tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceTasksResponse"
+
+  /tasks/canteen-report:
+    get:
+      operationId: getCanteenReport
+      tags: [tasks]
+      summary: Get today's canteen meal summary
+      responses:
+        "200":
+          description: Canteen report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CanteenReportResponse"
+
+  /tasks/substitution:
+    post:
+      operationId: processSubstitution
+      tags: [tasks]
+      summary: Process sick teacher substitution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+              required:
+                - text
+      responses:
+        "200":
+          description: Substitution plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubstitutionResponse"
+
+  /tasks/policy-query:
+    post:
+      operationId: queryPolicy
+      tags: [tasks]
+      summary: Ask a policy question (RAG)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+              required:
+                - question
+      responses:
+        "200":
+          description: Policy answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyQueryResponse"
+
+  /tasks/schedule:
+    get:
+      operationId: getSchedule
+      tags: [tasks]
+      summary: Get schedule for a day
+      parameters:
+        - name: day
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Schedule entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    BotMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        telegramUserId:
+          type: string
+        telegramUsername:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        chatId:
+          type: string
+        messageText:
+          type: string
+        messageType:
+          type: string
+        aiResponse:
+          type: string
+          nullable: true
+        teacherName:
+          type: string
+          nullable: true
+        activeClass:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - telegramUserId
+        - chatId
+        - messageText
+        - messageType
+        - createdAt
+
+    BotMessagesResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/BotMessage"
+        total:
+          type: integer
+      required:
+        - messages
+        - total
+
+    BotStats:
+      type: object
+      properties:
+        totalMessages:
+          type: integer
+        totalUsers:
+          type: integer
+        nutritionReports:
+          type: integer
+        incidentReports:
+          type: integer
+        generalMessages:
+          type: integer
+        todayMessages:
+          type: integer
+        registeredTeachers:
+          type: integer
+      required:
+        - totalMessages
+        - totalUsers
+        - nutritionReports
+        - incidentReports
+        - generalMessages
+        - todayMessages
+        - registeredTeachers
+
+    RegisteredTeacher:
+      type: object
+      properties:
+        id:
+          type: integer
+        telegramUserId:
+          type: string
+        telegramUsername:
+          type: string
+          nullable: true
+        teacherName:
+          type: string
+        activeClass:
+          type: string
+          nullable: true
+        classSize:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - telegramUserId
+        - teacherName
+        - createdAt
+        - updatedAt
+
+    RegisteredTeachersResponse:
+      type: object
+      properties:
+        teachers:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegisteredTeacher"
+        total:
+          type: integer
+      required:
+        - teachers
+        - total
+
+    DailyStatEntry:
+      type: object
+      properties:
+        day:
+          type: string
+          description: Date in YYYY-MM-DD format
+        nutrition:
+          type: integer
+        incident:
+          type: integer
+        general:
+          type: integer
+        total:
+          type: integer
+      required:
+        - day
+        - nutrition
+        - incident
+        - general
+        - total
+
+    DailyStatsResponse:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyStatEntry"
+      required:
+        - days
+
+    AttendanceRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        reportDate:
+          type: string
+        className:
+          type: string
+        classSize:
+          type: integer
+        absentCount:
+          type: integer
+        presentCount:
+          type: integer
+        teacherName:
+          type: string
+          nullable: true
+        telegramUserId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - reportDate
+        - className
+        - classSize
+        - absentCount
+        - presentCount
+        - createdAt
+        - updatedAt
+
+    AttendanceResponse:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceRecord"
+        date:
+          type: string
+      required:
+        - records
+        - date
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        assigneeName:
+          type: string
+        assigneeTelegramId:
+          type: string
+          nullable: true
+        priority:
+          type: string
+        status:
+          type: string
+        dueDate:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        sourceText:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - assigneeName
+        - priority
+        - status
+        - createdAt
+        - updatedAt
+
+    TasksResponse:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        total:
+          type: integer
+      required:
+        - tasks
+        - total
+
+    TaskResponse:
+      type: object
+      properties:
+        task:
+          $ref: "#/components/schemas/Task"
+      required:
+        - task
+
+    CreateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        assigneeName:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+        sourceText:
+          type: string
+      required:
+        - title
+        - assigneeName
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        status:
+          type: string
+        priority:
+          type: string
+
+    VoiceTasksResponse:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        parsed:
+          type: array
+          items:
+            type: object
+      required:
+        - tasks
+        - parsed
+
+    CanteenRecord:
+      type: object
+      properties:
+        className:
+          type: string
+        classSize:
+          type: integer
+        absentCount:
+          type: integer
+        presentCount:
+          type: integer
+        mealCount:
+          type: integer
+        teacherName:
+          type: string
+          nullable: true
+      required:
+        - className
+        - classSize
+        - absentCount
+        - presentCount
+        - mealCount
+
+    CanteenSummary:
+      type: object
+      properties:
+        totalPortions:
+          type: integer
+        totalAbsent:
+          type: integer
+        totalStudents:
+          type: integer
+        classesReported:
+          type: integer
+      required:
+        - totalPortions
+        - totalAbsent
+        - totalStudents
+        - classesReported
+
+    CanteenReportResponse:
+      type: object
+      properties:
+        date:
+          type: string
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/CanteenRecord"
+        summary:
+          $ref: "#/components/schemas/CanteenSummary"
+      required:
+        - date
+        - records
+        - summary
+
+    SubstitutionLesson:
+      type: object
+      properties:
+        className:
+          type: string
+        lessonNumber:
+          type: integer
+        subjectName:
+          type: string
+        dayOfWeek:
+          type: integer
+      required:
+        - className
+        - lessonNumber
+        - subjectName
+        - dayOfWeek
+
+    SubstitutionResponse:
+      type: object
+      properties:
+        plan:
+          type: object
+          properties:
+            sickTeacher:
+              type: string
+            substituteTeacher:
+              type: string
+            lessons:
+              type: array
+              items:
+                $ref: "#/components/schemas/SubstitutionLesson"
+            notificationText:
+              type: string
+            summary:
+              type: string
+          required:
+            - sickTeacher
+            - substituteTeacher
+            - lessons
+            - notificationText
+            - summary
+        task:
+          $ref: "#/components/schemas/Task"
+        notificationSent:
+          type: boolean
+        substituteRegistered:
+          type: boolean
+        substituteTeacherName:
+          type: string
+      required:
+        - plan
+        - task
+        - notificationSent
+        - substituteRegistered
+        - substituteTeacherName
+
+    PolicyQueryResponse:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+      required:
+        - question
+        - answer
+
+    ScheduleEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        dayOfWeek:
+          type: integer
+        lessonNumber:
+          type: integer
+        className:
+          type: string
+        subjectName:
+          type: string
+        teacherName:
+          type: string
+        roomNumber:
+          type: string
+          nullable: true
+        isSubstitution:
+          type: string
+          nullable: true
+        substituteFor:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - dayOfWeek
+        - lessonNumber
+        - className
+        - subjectName
+        - teacherName
+        - createdAt
+        - updatedAt
+
+    ScheduleResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleEntry"
+        dayOfWeek:
+          type: integer
+      required:
+        - entries
+        - dayOfWeek

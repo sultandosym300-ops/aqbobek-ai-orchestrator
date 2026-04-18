@@ -1,0 +1,11 @@
+modules = ["nodejs-20"]
+[agent]
+expertMode = true
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[[ports]]
+localPort = 23183
+externalPort = 3000

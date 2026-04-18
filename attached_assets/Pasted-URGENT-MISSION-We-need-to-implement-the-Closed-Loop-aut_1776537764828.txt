@@ -1,0 +1,40 @@
+URGENT MISSION: We need to implement the "Closed Loop" automation between Telegram, Staff Schedules, and the Dashboard. The goal is to eliminate manual work for the Director.
+
+1. Automated Incident Dispatch (The "Handyman" Flow):
+
+Trigger: When the Telegram bot receives a message about a breakdown (e.g., "Сломался кран в 302 кабинете").
+
+AI Logic: 1. Identify the incident type (Plumbing/Furniture/Tech).
+2. Search the Staff database for the corresponding worker (e.g., "Слесарь" or "Завхоз").
+3. Smart Scheduling: Check the worker's current schedule. Find the next available "Empty Slot" or "Buffer Time".
+4. Action: Automatically insert a task "Repair in Room 302" into that worker's digital schedule.
+
+Dashboard Notification: The Director's dashboard must flash a new "Critical Incident" card showing: "Handyman Assigned, Estimated Fix Time: 11:30".
+
+2. Dynamic "Smart Substitution" (NP-Hard Logic):
+
+Scenario: Teacher "Askar" is absent.
+
+AI Engine:
+
+Scan сабақ кестесі.csv to see which classes Askar has today.
+
+For each lesson, scan for other teachers who have the same qualification AND have an "окно" (free slot) at that exact time.
+
+Automatic Re-routing: If no subject teacher is free, check if a "Duty Administrator" or "Завуч" is free to supervise.
+
+Live Update: Update the Web-Dashboard's master schedule IN REAL TIME. Mark the substituted lesson with a "Replaced" label.
+
+Push Alert: Send an automated message to the replacement teacher's Telegram: "Emergency Substitution: Room 205 in 10 minutes."
+
+3. Visual Heatmap & Conflicts (UX Requirement):
+
+Heatmap: Color-code teacher and staff workload. Red = Overloaded (>20 hours/week), Green = Available.
+
+Conflict Guard: If a user tries to manually drag a lesson to a slot where the Room or Teacher is already occupied, trigger a hard BLOCK with a message: "Room 205 is already booked for 'Lenta' English classes."
+
+4. Data Integrity:
+
+Ensure the nutrition_reports table sums up all attendance messages into a single "Portion Order" JSON for the canteen manager.
+
+STRICT RULE: Use the provided CSV files (сабақ кестесі.csv, нагрузка учителей...) as the source of truth. No hallucinated staff names.
